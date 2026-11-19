@@ -9,13 +9,13 @@ from __future__ import annotations
 
 import ast
 import re
-import subprocess  # nosec B404
 import sys
 from pathlib import Path
 
 import pytest
 import yaml
 from conftest import ROOT, argv_without_site, envelope, load, script_argv
+from petstore import proc
 
 FIXTURES = ROOT / "tests" / "fixtures"
 
@@ -135,7 +135,9 @@ def test_the_suite_spawns_only_the_interpreter_and_git():
             # newline is what tells such a line from a call this suite makes.
             if "\\n" in line:
                 continue
-            for hit in re.finditer(r"subprocess\.run\(\s*\[?([A-Za-z_.]+)", line):
+            # `proc.capture` is how a test starts a program through petstore,
+            # so a call moved there stays inside this check.
+            for hit in re.finditer(r"(?:subprocess\.run|proc\.capture)\(\s*\[?([A-Za-z_.]+)", line):
                 calls += 1
                 first = hit.group(1)
                 assert first in SPAWNABLE or first.startswith(("script_argv", "argv")), f"{path.name}:{number} spawns {first}"
@@ -169,7 +171,7 @@ def test_an_adapter_missing_a_package_names_it_and_the_interpreter(tmp_path, pat
     flags = "--work-dir" in source(path)
     argv = argv_without_site(path, "--work-dir", str(work)) if flags else argv_without_site(path)
 
-    result = subprocess.run(argv, input="", capture_output=True, text=True, check=False)  # nosec B603
+    result = proc.capture(argv, stdin="")
 
     assert result.returncode == 0, result.stderr
     written = (work / "output.yaml").read_text(encoding="utf-8") if flags else result.stdout

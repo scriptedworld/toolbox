@@ -25,6 +25,7 @@ from types import ModuleType
 import pytest
 import wrench
 import yaml
+from petstore import proc
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -210,3 +211,17 @@ def repository(tmp_path: Path, files: dict[str, str]) -> Path:
     git(tree, "add", "-A")
     git(tree, "commit", "-q", "-m", "start")
     return tree
+
+
+def spawn(script: Path, args: Sequence[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+    """A checker run as its own process in a directory, as bolt runs it (NFR-3).
+
+    Started through `petstore.proc`, the one place a test starts a program,
+    which carries the one suppression that needs; so this carries none.
+    """
+    return proc.capture(script_argv(script, *args), cwd=cwd)
+
+
+def captured(relative: str, root: Path) -> str:
+    """Captured tool output with the capture tree's path, written `@ROOT@`, replaced by this tree's."""
+    return fixture_text(relative).replace("@ROOT@", str(root))

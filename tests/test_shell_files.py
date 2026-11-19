@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import io
-import subprocess  # nosec B404
 import sys
 
 import pytest
 import yaml
 from conftest import ROOT, load, script_argv
+from petstore import proc
 
 shell_files = load("bin/shell-files.py")
 
@@ -126,7 +126,7 @@ def test_the_script_runs_by_path(tmp_path):
     """Spawned as the jig spawns it, with paths on stdin."""
     write(tmp_path, {"run.sh": "echo\n"})
 
-    result = subprocess.run(script_argv(ROOT / "bin" / "shell-files.py"), cwd=tmp_path, input=b"run.sh\0", capture_output=True, check=False)  # nosec B603
+    result = proc.capture(script_argv(ROOT / "bin" / "shell-files.py"), cwd=tmp_path, stdin=b"run.sh\0")
 
     assert result.returncode == 0 and result.stdout == b"run.sh\0"
 

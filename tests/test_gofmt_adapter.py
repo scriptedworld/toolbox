@@ -8,10 +8,9 @@ the envelope everything.
 
 from __future__ import annotations
 
-import subprocess  # nosec B404
-
 import yaml
 from conftest import ROOT, fixture_text, load, script_argv
+from petstore import proc
 
 gofmt = load("adapters/go/gofmt.py")
 
@@ -68,12 +67,7 @@ def test_an_empty_record_succeeds_rather_than_raising(adapter):
 # COVERS NFR-3 | positive
 def test_the_adapter_runs_as_a_script():
     """In-process tests cannot catch a broken shebang or a missing import."""
-    result = subprocess.run(  # nosec B603
-        script_argv(ROOT / "adapters" / "go" / "gofmt.py"),
-        input=yaml.safe_dump(record("main.go\n")),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    fed = yaml.safe_dump(record("main.go\n"))
+    result = proc.capture(script_argv(ROOT / "adapters" / "go" / "gofmt.py"), stdin=fed)
     assert result.returncode == 0, result.stderr
     assert yaml.safe_load(result.stdout)["success"] is False
