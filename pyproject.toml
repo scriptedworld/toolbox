@@ -17,9 +17,10 @@
 name = "toolbox"
 version = "0.1.0"
 # The environment's floor, which is the suite's and not an adopter's. 3.14 is
-# the floor every uv repository declares, so each can install the others. The
-# scripts adopters run keep the 3.12 floor NFR-7 sets, held by `[tool.ruff]`
-# below and by the suite.
+# the floor every uv repository declares, so each can install the others, and
+# petstore needs it; only the tests import petstore. The scripts adopters run
+# keep the 3.12 floor NFR-7 sets, held by `[tool.ruff]` below and by the
+# suite.
 requires-python = ">=3.14"
 license = "Apache-2.0"
 
@@ -33,13 +34,18 @@ package = false
 #
 # wrench is here because `tests/test_jigs.py` validates every jig against the
 # schema wrench ships, not against a copy kept here (NFR-6).
-dev = ["pytest", "coverage", "pyyaml", "wrench", "mypy"]
+#
+# petstore is here for `petstore.proc`, the one place a test starts a program.
+# Its runner carries the single suppression that starting a program needs, so
+# a test calling it carries none of its own.
+dev = ["pytest", "coverage", "pyyaml", "wrench", "mypy", "petstore"]
 
-# wrench is not on a registry, so it is named by git URL, exactly as skid does.
-# A path source would tie this repository to a sibling checkout and break a
-# standalone clone.
+# wrench and petstore are not on a registry, so each is named by git URL,
+# exactly as skid and dotfiles do. A path source would tie this repository to
+# a sibling checkout and break a standalone clone.
 [tool.uv.sources]
 wrench = { git = "https://github.com/scriptedworld/wrench.git", subdirectory = "python", tag = "python/v0.5.0" }
+petstore = { git = "https://github.com/scriptedworld/petstore.git", tag = "v0.5.0" }
 
 # One line length, declared once, and both tools pinned to it.
 #
