@@ -25,3 +25,10 @@ cognitive-complexity-threshold = 15
 too-many-arguments-threshold = 5
 too-many-lines-threshold = 60
 excessive-nesting-threshold = 4
+
+# A program is started through zoidberg's wrapper, which carries the one
+# registered allow. `disallowed_methods` is on by default, so the lint task's
+# `-D warnings` is what makes a direct call fail.
+disallowed-methods = [
+    { path = "std::process::Command::new", reason = "start programs through zoidberg::proc" },
+]
